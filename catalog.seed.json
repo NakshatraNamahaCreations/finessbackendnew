@@ -1,0 +1,473 @@
+[
+  {
+    "id": "floor-spark",
+    "category": "Floor & Home Cleaners",
+    "name": "Floor Spark",
+    "subtitle": "Floor Cleaning Liquid",
+    "desc": "Effortless floor care designed for everyday living. Antibacterial formula with long-lasting fragrance and streak-free finish.",
+    "specs": [
+      "Antibacterial",
+      "Streak-free",
+      "Long-lasting fragrance"
+    ],
+    "tag": "Bestseller",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 1 L",
+        "scent": "Sandal Cinnamon",
+        "size": "1 L",
+        "price": 234,
+        "images": {
+          "front": "/products/floor-spark-sandal-1l/front.webp",
+          "angle": "/products/floor-spark-sandal-1l/angle.webp",
+          "back": "/products/floor-spark-sandal-1l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Sandal Cinnamon · 3 L",
+        "scent": "Sandal Cinnamon",
+        "size": "3 L",
+        "price": 585,
+        "images": {
+          "front": "/products/floor-spark-sandal-3l/front.webp",
+          "angle": "/products/floor-spark-sandal-3l/angle.webp",
+          "back": "/products/floor-spark-sandal-3l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Sandal Cinnamon · 5 L",
+        "scent": "Sandal Cinnamon",
+        "size": "5 L",
+        "price": 936,
+        "images": {
+          "front": "/products/floor-spark-sandal-5l/front.webp",
+          "angle": "/products/floor-spark-sandal-5l/angle.webp",
+          "back": "/products/floor-spark-sandal-5l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Mandarin · 1 L",
+        "scent": "Mandarin",
+        "size": "1 L",
+        "price": 222,
+        "images": {
+          "front": "/products/floor-spark-mandarin-1l/front.webp",
+          "angle": "/products/floor-spark-mandarin-1l/angle.webp",
+          "back": "/products/floor-spark-mandarin-1l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Mandarin · 3 L",
+        "scent": "Mandarin",
+        "size": "3 L",
+        "price": 555,
+        "images": {
+          "front": "/products/floor-spark-mandarin-3l/front.webp",
+          "angle": "/products/floor-spark-mandarin-3l/angle.webp",
+          "back": "/products/floor-spark-mandarin-3l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Mandarin · 5 L",
+        "scent": "Mandarin",
+        "size": "5 L",
+        "price": 888,
+        "images": {
+          "front": "/products/floor-spark-mandarin-5l/front.webp",
+          "angle": "/products/floor-spark-mandarin-5l/angle.webp",
+          "back": "/products/floor-spark-mandarin-5l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Lavender · 1 L",
+        "scent": "Lavender",
+        "size": "1 L",
+        "price": 199,
+        "images": {
+          "front": "/products/floor-spark-lavender-1l/front.webp",
+          "angle": "/products/floor-spark-lavender-1l/angle.webp",
+          "back": "/products/floor-spark-lavender-1l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Lavender · 3 L",
+        "scent": "Lavender",
+        "size": "3 L",
+        "price": 499,
+        "images": {
+          "front": "/products/floor-spark-lavender-3l/front.webp",
+          "angle": "/products/floor-spark-lavender-3l/angle.webp",
+          "back": "/products/floor-spark-lavender-3l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Lavender · 5 L",
+        "scent": "Lavender",
+        "size": "5 L",
+        "price": 799,
+        "images": {
+          "front": "/products/floor-spark-lavender-5l/front.webp",
+          "angle": "/products/floor-spark-lavender-5l/angle.webp",
+          "back": "/products/floor-spark-lavender-5l/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 0,
+    "hidden": false
+  },
+  {
+    "id": "glass-glimmer",
+    "category": "Floor & Home Cleaners",
+    "name": "Glass Glimmer",
+    "subtitle": "Glass Cleaning Liquid",
+    "desc": "Crystal clear results on all glass surfaces. Ammonia-free formula safe for mirrors, windows and tiles.",
+    "specs": [
+      "Ammonia-free",
+      "Streak-free",
+      "Multi-surface"
+    ],
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 189,
+        "inStock": true,
+        "images": {}
+      }
+    ],
+    "order": 1,
+    "hidden": false
+  },
+  {
+    "id": "air-aura",
+    "category": "Floor & Home Cleaners",
+    "name": "Air Aura",
+    "subtitle": "Ambience Spray",
+    "desc": "A fine-mist room spray that lifts any space in seconds. Warm, long-lasting fragrance that settles softly on air and fabrics.",
+    "specs": [
+      "Fine mist",
+      "Long-lasting fragrance",
+      "Fabric-friendly"
+    ],
+    "badge": "New",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 480 ml",
+        "scent": "Sandal Cinnamon",
+        "size": "480 ml",
+        "price": 199,
+        "images": {
+          "front": "/products/air-aura-sandal/front.webp",
+          "back": "/products/air-aura-sandal/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Lavender · 480 ml",
+        "scent": "Lavender",
+        "size": "480 ml",
+        "price": 199,
+        "images": {
+          "front": "/products/air-aura-lavender/front.webp",
+          "back": "/products/air-aura-lavender/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 2,
+    "hidden": false
+  },
+  {
+    "id": "fabric-fluff",
+    "category": "Laundry & Fabric Care",
+    "name": "Fabric Fluff",
+    "subtitle": "Fabric Conditioning Liquid",
+    "desc": "Leaves clothes irresistibly soft and fresh. Gentle on all fabric types, tough on static cling.",
+    "specs": [
+      "Fabric-safe",
+      "Anti-static",
+      "Long-lasting scent"
+    ],
+    "tag": "Popular",
+    "variants": [
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 245,
+        "images": {
+          "front": "/products/fabric-fluff-1l/front.webp",
+          "angle": "/products/fabric-fluff-1l/angle.webp",
+          "back": "/products/fabric-fluff-1l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "3 L",
+        "size": "3 L",
+        "price": 615,
+        "images": {
+          "front": "/products/fabric-fluff-3l/front.webp",
+          "angle": "/products/fabric-fluff-3l/angle.webp",
+          "back": "/products/fabric-fluff-3l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "5 L",
+        "size": "5 L",
+        "price": 980,
+        "images": {
+          "front": "/products/fabric-fluff-5l/front.webp",
+          "angle": "/products/fabric-fluff-5l/angle.webp",
+          "back": "/products/fabric-fluff-5l/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 3,
+    "hidden": false
+  },
+  {
+    "id": "laundry-lumina",
+    "category": "Laundry & Fabric Care",
+    "name": "Laundry Lumina",
+    "subtitle": "Fabric Detergent Liquid",
+    "desc": "Gentle on fabrics, effective on stains. Bioenzyme formula made for everyday washing.",
+    "specs": [
+      "Bioenzyme formula",
+      "Stain removing",
+      "Colour-safe"
+    ],
+    "badge": "Value Pack",
+    "variants": [
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 199,
+        "images": {
+          "front": "/products/laundry-lumina-1l/front.webp",
+          "angle": "/products/laundry-lumina-1l/angle.webp",
+          "back": "/products/laundry-lumina-1l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "3 L",
+        "size": "3 L",
+        "price": 499,
+        "images": {
+          "front": "/products/laundry-lumina-3l/front.webp",
+          "angle": "/products/laundry-lumina-3l/angle.webp",
+          "back": "/products/laundry-lumina-3l/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "5 L",
+        "size": "5 L",
+        "price": 799,
+        "images": {
+          "front": "/products/laundry-lumina-5l/front.webp",
+          "angle": "/products/laundry-lumina-5l/angle.webp",
+          "back": "/products/laundry-lumina-5l/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 4,
+    "hidden": false
+  },
+  {
+    "id": "dish-revive",
+    "category": "Dish & Kitchen Care",
+    "name": "Dish Revive",
+    "subtitle": "Dish Cleaning Liquid",
+    "desc": "Cuts through grease, designed for daily dishes. Non-toxic enzymatic action safe for the whole family.",
+    "specs": [
+      "Enzymatic action",
+      "Non-toxic",
+      "Grease-busting"
+    ],
+    "tag": "Bestseller",
+    "variants": [
+      {
+        "label": "200 ml",
+        "size": "200 ml",
+        "price": 69,
+        "images": {
+          "front": "/products/dish-revive-200ml/front.webp",
+          "back": "/products/dish-revive-200ml/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 149,
+        "images": {
+          "front": "/products/dish-revive-500ml/front.webp",
+          "back": "/products/dish-revive-500ml/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 249,
+        "images": {
+          "front": "/products/dish-revive-1l/front.webp",
+          "back": "/products/dish-revive-1l/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 5,
+    "hidden": false
+  },
+  {
+    "id": "toilet-bowl-zen",
+    "category": "Toilet & Bathroom Cleaners",
+    "name": "Toilet Bowl Zen",
+    "subtitle": "Toilet Bowl Cleaning Liquid",
+    "desc": "Powerful limescale and stain removal with a refreshing fragrance. Under-rim formula for complete coverage.",
+    "specs": [
+      "Limescale removal",
+      "Under-rim formula",
+      "Anti-bacterial"
+    ],
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 119,
+        "images": {
+          "front": "/products/toilet-bowl-zen/front.webp",
+          "back": "/products/toilet-bowl-zen/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 199,
+        "images": {
+          "front": "/products/toilet-bowl-zen/front.webp",
+          "back": "/products/toilet-bowl-zen/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 6,
+    "hidden": false
+  },
+  {
+    "id": "bathroom-bliss",
+    "category": "Toilet & Bathroom Cleaners",
+    "name": "Bathroom Bliss",
+    "subtitle": "Bathroom Floor Cleaning Liquid",
+    "desc": "Deep cleans bathroom floors, tiles and surfaces. Removes soap scum and hard water stains effortlessly.",
+    "specs": [
+      "Soap scum removal",
+      "Hard water stains",
+      "Tile-safe"
+    ],
+    "badge": "New",
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 169,
+        "images": {
+          "front": "/products/bathroom-bliss/front.webp",
+          "back": "/products/bathroom-bliss/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 7,
+    "hidden": false
+  },
+  {
+    "id": "hand-glisten",
+    "category": "Hand Washes",
+    "name": "Hand Glisten",
+    "subtitle": "Liquid Hand Wash",
+    "desc": "Designed for frequent use with everyday comfort in mind. Moisturising formula, dermatologist tested.",
+    "specs": [
+      "Moisturising",
+      "Dermatologist tested",
+      "Sulphate-free"
+    ],
+    "tag": "Popular",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 500 ml",
+        "scent": "Sandal Cinnamon",
+        "size": "500 ml",
+        "price": 185,
+        "inStock": true,
+        "images": {}
+      },
+      {
+        "label": "Mandarin · 500 ml",
+        "scent": "Mandarin",
+        "size": "500 ml",
+        "price": 179,
+        "images": {
+          "front": "/products/hand-glisten-mandarin/front.webp",
+          "back": "/products/hand-glisten-mandarin/back.webp"
+        },
+        "inStock": true
+      },
+      {
+        "label": "Lavender · 500 ml",
+        "scent": "Lavender",
+        "size": "500 ml",
+        "price": 179,
+        "images": {
+          "front": "/products/hand-glisten-lavender/front.webp",
+          "back": "/products/hand-glisten-lavender/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 8,
+    "hidden": false
+  },
+  {
+    "id": "torque-tidy",
+    "category": "Auto Care",
+    "name": "Torque Tidy",
+    "subtitle": "Premium Auto Shampoo",
+    "desc": "Professional-grade car wash formula that lifts dirt without stripping wax. Safe for all paint finishes.",
+    "specs": [
+      "Wax-safe formula",
+      "High-foam lather",
+      "All paint types"
+    ],
+    "badge": "Pro",
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 349,
+        "images": {
+          "front": "/products/torque-tidy/front.webp",
+          "back": "/products/torque-tidy/back.webp"
+        },
+        "inStock": true
+      }
+    ],
+    "order": 9,
+    "hidden": false
+  }
+]

@@ -1,440 +1,368 @@
 import express from 'express'
 import cors from 'cors'
+import crypto from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { createStore } from './store.js'
 
 const app = express()
 app.use(cors({ origin: '*' }))
-app.use(express.json())
+app.use(express.json({ limit: '8mb' })) // product photos are uploaded as compressed data URLs
 
-// ── In-memory store (per session) ──
-const store = {
-  carts: {},     // userId -> [{productId, variantLabel, qty}]
-  wishlists: {}, // userId -> [productId]
-  orders: {},    // userId -> [order]
-}
+const db = await createStore()
 
-// ── Product catalog ──
-// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
-// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
-// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
-// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
-const PRODUCTS = [
-  {
-    "id": "floor-spark",
-    "category": "Floor & Home Cleaners",
-    "name": "Floor Spark",
-    "subtitle": "Floor Cleaning Liquid",
-    "desc": "Effortless floor care designed for everyday living. Antibacterial formula with long-lasting fragrance and streak-free finish.",
-    "specs": [
-      "Antibacterial",
-      "Streak-free",
-      "Long-lasting fragrance"
-    ],
-    "tag": "Bestseller",
-    "variants": [
-      {
-        "label": "Sandal Cinnamon · 1 L",
-        "scent": "Sandal Cinnamon",
-        "size": "1 L",
-        "price": 234
-      },
-      {
-        "label": "Sandal Cinnamon · 3 L",
-        "scent": "Sandal Cinnamon",
-        "size": "3 L",
-        "price": 585
-      },
-      {
-        "label": "Sandal Cinnamon · 5 L",
-        "scent": "Sandal Cinnamon",
-        "size": "5 L",
-        "price": 936
-      },
-      {
-        "label": "Mandarin · 1 L",
-        "scent": "Mandarin",
-        "size": "1 L",
-        "price": 222
-      },
-      {
-        "label": "Mandarin · 3 L",
-        "scent": "Mandarin",
-        "size": "3 L",
-        "price": 555
-      },
-      {
-        "label": "Mandarin · 5 L",
-        "scent": "Mandarin",
-        "size": "5 L",
-        "price": 888
-      },
-      {
-        "label": "Lavender · 1 L",
-        "scent": "Lavender",
-        "size": "1 L",
-        "price": 199
-      },
-      {
-        "label": "Lavender · 3 L",
-        "scent": "Lavender",
-        "size": "3 L",
-        "price": 499
-      },
-      {
-        "label": "Lavender · 5 L",
-        "scent": "Lavender",
-        "size": "5 L",
-        "price": 799
-      }
-    ]
-  },
-  {
-    "id": "glass-glimmer",
-    "category": "Floor & Home Cleaners",
-    "name": "Glass Glimmer",
-    "subtitle": "Glass Cleaning Liquid",
-    "desc": "Crystal clear results on all glass surfaces. Ammonia-free formula safe for mirrors, windows and tiles.",
-    "specs": [
-      "Ammonia-free",
-      "Streak-free",
-      "Multi-surface"
-    ],
-    "variants": [
-      {
-        "label": "500 ml",
-        "size": "500 ml",
-        "price": 189
-      }
-    ]
-  },
-  {
-    "id": "air-aura",
-    "category": "Floor & Home Cleaners",
-    "name": "Air Aura",
-    "subtitle": "Ambience Spray",
-    "desc": "A fine-mist room spray that lifts any space in seconds. Warm, long-lasting fragrance that settles softly on air and fabrics.",
-    "specs": [
-      "Fine mist",
-      "Long-lasting fragrance",
-      "Fabric-friendly"
-    ],
-    "badge": "New",
-    "variants": [
-      {
-        "label": "Sandal Cinnamon · 480 ml",
-        "scent": "Sandal Cinnamon",
-        "size": "480 ml",
-        "price": 199
-      },
-      {
-        "label": "Lavender · 480 ml",
-        "scent": "Lavender",
-        "size": "480 ml",
-        "price": 199
-      }
-    ]
-  },
-  {
-    "id": "fabric-fluff",
-    "category": "Laundry & Fabric Care",
-    "name": "Fabric Fluff",
-    "subtitle": "Fabric Conditioning Liquid",
-    "desc": "Leaves clothes irresistibly soft and fresh. Gentle on all fabric types, tough on static cling.",
-    "specs": [
-      "Fabric-safe",
-      "Anti-static",
-      "Long-lasting scent"
-    ],
-    "tag": "Popular",
-    "variants": [
-      {
-        "label": "1 L",
-        "size": "1 L",
-        "price": 245
-      },
-      {
-        "label": "3 L",
-        "size": "3 L",
-        "price": 615
-      },
-      {
-        "label": "5 L",
-        "size": "5 L",
-        "price": 980
-      }
-    ]
-  },
-  {
-    "id": "laundry-lumina",
-    "category": "Laundry & Fabric Care",
-    "name": "Laundry Lumina",
-    "subtitle": "Fabric Detergent Liquid",
-    "desc": "Gentle on fabrics, effective on stains. Bioenzyme formula made for everyday washing.",
-    "specs": [
-      "Bioenzyme formula",
-      "Stain removing",
-      "Colour-safe"
-    ],
-    "badge": "Value Pack",
-    "variants": [
-      {
-        "label": "1 L",
-        "size": "1 L",
-        "price": 199
-      },
-      {
-        "label": "3 L",
-        "size": "3 L",
-        "price": 499
-      },
-      {
-        "label": "5 L",
-        "size": "5 L",
-        "price": 799
-      }
-    ]
-  },
-  {
-    "id": "dish-revive",
-    "category": "Dish & Kitchen Care",
-    "name": "Dish Revive",
-    "subtitle": "Dish Cleaning Liquid",
-    "desc": "Cuts through grease, designed for daily dishes. Non-toxic enzymatic action safe for the whole family.",
-    "specs": [
-      "Enzymatic action",
-      "Non-toxic",
-      "Grease-busting"
-    ],
-    "tag": "Bestseller",
-    "variants": [
-      {
-        "label": "200 ml",
-        "size": "200 ml",
-        "price": 69
-      },
-      {
-        "label": "500 ml",
-        "size": "500 ml",
-        "price": 149
-      },
-      {
-        "label": "1 L",
-        "size": "1 L",
-        "price": 249
-      }
-    ]
-  },
-  {
-    "id": "toilet-bowl-zen",
-    "category": "Toilet & Bathroom Cleaners",
-    "name": "Toilet Bowl Zen",
-    "subtitle": "Toilet Bowl Cleaning Liquid",
-    "desc": "Powerful limescale and stain removal with a refreshing fragrance. Under-rim formula for complete coverage.",
-    "specs": [
-      "Limescale removal",
-      "Under-rim formula",
-      "Anti-bacterial"
-    ],
-    "variants": [
-      {
-        "label": "500 ml",
-        "size": "500 ml",
-        "price": 119
-      },
-      {
-        "label": "1 L",
-        "size": "1 L",
-        "price": 199
-      }
-    ]
-  },
-  {
-    "id": "bathroom-bliss",
-    "category": "Toilet & Bathroom Cleaners",
-    "name": "Bathroom Bliss",
-    "subtitle": "Bathroom Floor Cleaning Liquid",
-    "desc": "Deep cleans bathroom floors, tiles and surfaces. Removes soap scum and hard water stains effortlessly.",
-    "specs": [
-      "Soap scum removal",
-      "Hard water stains",
-      "Tile-safe"
-    ],
-    "badge": "New",
-    "variants": [
-      {
-        "label": "500 ml",
-        "size": "500 ml",
-        "price": 169
-      }
-    ]
-  },
-  {
-    "id": "hand-glisten",
-    "category": "Hand Washes",
-    "name": "Hand Glisten",
-    "subtitle": "Liquid Hand Wash",
-    "desc": "Designed for frequent use with everyday comfort in mind. Moisturising formula, dermatologist tested.",
-    "specs": [
-      "Moisturising",
-      "Dermatologist tested",
-      "Sulphate-free"
-    ],
-    "tag": "Popular",
-    "variants": [
-      {
-        "label": "Sandal Cinnamon · 500 ml",
-        "scent": "Sandal Cinnamon",
-        "size": "500 ml",
-        "price": 185
-      },
-      {
-        "label": "Mandarin · 500 ml",
-        "scent": "Mandarin",
-        "size": "500 ml",
-        "price": 179
-      },
-      {
-        "label": "Lavender · 500 ml",
-        "scent": "Lavender",
-        "size": "500 ml",
-        "price": 179
-      }
-    ]
-  },
-  {
-    "id": "torque-tidy",
-    "category": "Auto Care",
-    "name": "Torque Tidy",
-    "subtitle": "Premium Auto Shampoo",
-    "desc": "Professional-grade car wash formula that lifts dirt without stripping wax. Safe for all paint finishes.",
-    "specs": [
-      "Wax-safe formula",
-      "High-foam lather",
-      "All paint types"
-    ],
-    "badge": "Pro",
-    "variants": [
-      {
-        "label": "500 ml",
-        "size": "500 ml",
-        "price": 349
-      }
-    ]
-  }
+// ══ CATALOG ═════════════════════════════
+// Products live in the store (collection "products"). On first run they are seeded from
+// catalog.seed.json (generated from the storefront's productsData.js).
+const CATEGORIES = [
+  'Floor & Home Cleaners',
+  'Laundry & Fabric Care',
+  'Dish & Kitchen Care',
+  'Toilet & Bathroom Cleaners',
+  'Hand Washes',
+  'Auto Care',
 ]
 
-// helper: get or create user store
-const getUser = (userId, key) => {
-  if (!store[key][userId]) store[key][userId] = []
-  return store[key][userId]
+async function seedCatalogIfEmpty() {
+  const existing = await db.all('products')
+  if (existing.length) return
+  const seed = JSON.parse(await readFile(new URL('./catalog.seed.json', import.meta.url), 'utf8'))
+  for (const p of seed) await db.set('products', p.id, p)
+  console.log(`Seeded ${seed.length} products`)
+}
+await seedCatalogIfEmpty()
+
+const variantLabel = v => (v.scent ? `${v.scent} · ${v.size}` : v.size)
+
+const allProducts = async () =>
+  (await db.all('products')).map(r => r.value).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+const getProduct = id => db.get('products', id)
+const findVariant = (product, label) => product.variants.find(v => v.label === label) || product.variants[0]
+
+// ══ ADMIN AUTH ══════════════════════════
+// Set ADMIN_PASSWORD on the server. Locally (not on Render) it defaults to "finesse-admin".
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (process.env.RENDER ? '' : 'finesse-admin')
+const TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || ADMIN_PASSWORD
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+const sign = payload => crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url')
+const makeToken = () => {
+  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + TOKEN_TTL_MS })).toString('base64url')
+  return `${payload}.${sign(payload)}`
+}
+const validToken = token => {
+  if (!ADMIN_PASSWORD || !token) return false
+  const [payload, sig] = token.split('.')
+  if (!payload || !sig) return false
+  const expected = sign(payload)
+  if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false
+  try { return JSON.parse(Buffer.from(payload, 'base64url').toString()).exp > Date.now() } catch { return false }
+}
+const requireAdmin = (req, res, next) => {
+  const token = (req.get('authorization') || '').replace(/^Bearer\s+/i, '')
+  if (!validToken(token)) return res.status(401).json({ error: 'Unauthorized' })
+  next()
 }
 
-// ══ PRODUCT ROUTES ══════════════════════
-app.get('/api/products', (req, res) => {
+// ══ PRODUCT ROUTES (public) ═════════════
+app.get('/api/products', async (req, res) => {
   const { category, id } = req.query
-  let list = PRODUCTS
+  let list = (await allProducts()).filter(p => !p.hidden)
   if (category) list = list.filter(p => p.category === category)
-  if (id)       list = list.filter(p => p.id === id)
+  if (id) list = list.filter(p => p.id === id)
   res.json(list)
 })
 
-app.get('/api/products/:id', (req, res) => {
-  const p = PRODUCTS.find(p => p.id === req.params.id)
-  if (!p) return res.status(404).json({ error: 'Not found' })
+app.get('/api/products/:id', async (req, res) => {
+  const p = await getProduct(req.params.id)
+  if (!p || p.hidden) return res.status(404).json({ error: 'Not found' })
   res.json(p)
 })
 
-// ══ CART ROUTES ═════════════════════════
-app.get('/api/cart/:userId', (req, res) => {
-  res.json(getUser(req.params.userId, 'carts'))
+// Uploaded product photos
+app.get('/api/images/:id', async (req, res) => {
+  const img = await db.get('images', req.params.id)
+  if (!img) return res.status(404).end()
+  res.set('Content-Type', img.type)
+  res.set('Cache-Control', 'public, max-age=31536000, immutable')
+  res.send(Buffer.from(img.data, 'base64'))
 })
 
-app.post('/api/cart/:userId', (req, res) => {
-  const { productId, variantLabel, qty = 1 } = req.body
-  const cart = getUser(req.params.userId, 'carts')
-  const product = PRODUCTS.find(p => p.id === productId)
-  if (!product) return res.status(404).json({ error: 'Product not found' })
-  const variant = product.variants.find(v => v.label === variantLabel) || product.variants[0]
+// ══ CART ROUTES ═════════════════════════
+const getList = async (col, userId) => (await db.get(col, userId)) || []
+
+app.get('/api/cart/:userId', async (req, res) => {
+  res.json(await getList('carts', req.params.userId))
+})
+
+app.post('/api/cart/:userId', async (req, res) => {
+  const { productId, variantLabel: label, qty = 1 } = req.body
+  const cart = await getList('carts', req.params.userId)
+  const product = await getProduct(productId)
+  if (!product || product.hidden) return res.status(404).json({ error: 'Product not found' })
+  const variant = findVariant(product, label)
+  if (variant.inStock === false) return res.status(409).json({ error: 'Out of stock' })
   const key = productId + '|' + variant.label
   const existing = cart.find(i => i.key === key)
-  if (existing) {
-    existing.qty += qty
-  } else {
-    cart.push({ key, productId, productName: product.name, subtitle: product.subtitle, variantLabel: variant.label, price: variant.price, qty })
-  }
+  if (existing) existing.qty += qty
+  else cart.push({ key, productId, productName: product.name, subtitle: product.subtitle, variantLabel: variant.label, price: variant.price, qty })
+  await db.set('carts', req.params.userId, cart)
   res.json(cart)
 })
 
-app.patch('/api/cart/:userId/:key', (req, res) => {
-  const cart = getUser(req.params.userId, 'carts')
+app.patch('/api/cart/:userId/:key', async (req, res) => {
+  const cart = await getList('carts', req.params.userId)
   const item = cart.find(i => i.key === decodeURIComponent(req.params.key))
   if (!item) return res.status(404).json({ error: 'Item not found' })
-  item.qty = Math.max(1, req.body.qty)
+  item.qty = Math.max(1, Number(req.body.qty) || 1)
+  await db.set('carts', req.params.userId, cart)
   res.json(cart)
 })
 
-app.delete('/api/cart/:userId/:key', (req, res) => {
-  const u = req.params.userId
-  store.carts[u] = (store.carts[u] || []).filter(i => i.key !== decodeURIComponent(req.params.key))
-  res.json(store.carts[u])
+app.delete('/api/cart/:userId/:key', async (req, res) => {
+  const key = decodeURIComponent(req.params.key)
+  const cart = (await getList('carts', req.params.userId)).filter(i => i.key !== key)
+  await db.set('carts', req.params.userId, cart)
+  res.json(cart)
 })
 
 // ══ WISHLIST ROUTES ══════════════════════
 // wishlist items: { key: "productId|variantLabel", productId, variantLabel }
-app.get('/api/wishlist/:userId', (req, res) => {
-  const list = getUser(req.params.userId, 'wishlists')
-  // enrich with product data
-  const enriched = list.map(item => {
-    const p = PRODUCTS.find(x => x.id === item.productId)
+const enrichWishlist = async list => {
+  const products = await allProducts()
+  return list.map(item => {
+    const p = products.find(x => x.id === item.productId)
     if (!p) return null
-    const v = p.variants.find(x => x.label === item.variantLabel) || p.variants[0]
+    const v = findVariant(p, item.variantLabel)
     return { key: item.key, productId: p.id, productName: p.name, subtitle: p.subtitle, category: p.category, variantLabel: v.label, price: v.price }
   }).filter(Boolean)
-  res.json(enriched)
-})
+}
 
-app.post('/api/wishlist/:userId', (req, res) => {
-  const { productId, variantLabel } = req.body
-  const list = getUser(req.params.userId, 'wishlists')
-  const p = PRODUCTS.find(x => x.id === productId)
-  if (!p) return res.status(404).json({ error: 'Product not found' })
-  const v = p.variants.find(x => x.label === variantLabel) || p.variants[0]
-  const key = productId + '|' + v.label
-  if (!list.find(i => i.key === key)) list.push({ key, productId, variantLabel: v.label })
-  // return just keys for frontend state
+app.get('/api/wishlist/:userId', async (req, res) => {
+  const list = await getList('wishlists', req.params.userId)
   res.json(list.map(i => i.key))
 })
 
-app.delete('/api/wishlist/:userId/:key', (req, res) => {
-  const u = req.params.userId
-  const key = decodeURIComponent(req.params.key)
-  store.wishlists[u] = (store.wishlists[u] || []).filter(i => i.key !== key)
-  res.json(store.wishlists[u].map(i => i.key))
+app.get('/api/wishlist/:userId/full', async (req, res) => {
+  res.json(await enrichWishlist(await getList('wishlists', req.params.userId)))
 })
 
-// get full wishlist items (for wishlist page)
-app.get('/api/wishlist/:userId/full', (req, res) => {
-  const list = getUser(req.params.userId, 'wishlists')
-  const enriched = list.map(item => {
-    const p = PRODUCTS.find(x => x.id === item.productId)
-    if (!p) return null
-    const v = p.variants.find(x => x.label === item.variantLabel) || p.variants[0]
-    return { key: item.key, productId: p.id, productName: p.name, subtitle: p.subtitle, category: p.category, variantLabel: v.label, price: v.price }
-  }).filter(Boolean)
-  res.json(enriched)
+app.post('/api/wishlist/:userId', async (req, res) => {
+  const { productId, variantLabel: label } = req.body
+  const list = await getList('wishlists', req.params.userId)
+  const p = await getProduct(productId)
+  if (!p) return res.status(404).json({ error: 'Product not found' })
+  const v = findVariant(p, label)
+  const key = productId + '|' + v.label
+  if (!list.find(i => i.key === key)) list.push({ key, productId, variantLabel: v.label })
+  await db.set('wishlists', req.params.userId, list)
+  res.json(list.map(i => i.key))
+})
+
+app.delete('/api/wishlist/:userId/:key', async (req, res) => {
+  const key = decodeURIComponent(req.params.key)
+  const list = (await getList('wishlists', req.params.userId)).filter(i => i.key !== key)
+  await db.set('wishlists', req.params.userId, list)
+  res.json(list.map(i => i.key))
 })
 
 // ══ ORDER ROUTES ════════════════════════
-app.post('/api/orders/:userId', (req, res) => {
+app.post('/api/orders/:userId', async (req, res) => {
   const { orderId, items, subtotal, delivery, grandTotal, address, payment, placedAt } = req.body
-  if (!store.orders[req.params.userId]) store.orders[req.params.userId] = []
-  const order = { orderId, items, subtotal, delivery, grandTotal, address, payment, placedAt, status: 'Confirmed' }
-  store.orders[req.params.userId].unshift(order)
+  const orders = await getList('orders', req.params.userId)
+  const order = {
+    orderId, items, subtotal, delivery, grandTotal, address, payment,
+    placedAt: placedAt || new Date().toISOString(),
+    status: 'Confirmed',
+    history: [{ status: 'Confirmed', at: new Date().toISOString() }],
+  }
+  orders.unshift(order)
+  await db.set('orders', req.params.userId, orders)
   res.status(201).json(order)
 })
 
-app.get('/api/orders/:userId', (req, res) => {
-  res.json(store.orders[req.params.userId] || [])
+app.get('/api/orders/:userId', async (req, res) => {
+  res.json(await getList('orders', req.params.userId))
 })
+
+// ══ ADMIN ROUTES ════════════════════════
+const ORDER_STATUSES = ['Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled']
+
+app.post('/api/admin/login', (req, res) => {
+  if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin is not configured. Set ADMIN_PASSWORD on the server.' })
+  const given = String(req.body?.password || '')
+  const ok = given.length === ADMIN_PASSWORD.length &&
+    crypto.timingSafeEqual(Buffer.from(given), Buffer.from(ADMIN_PASSWORD))
+  if (!ok) return res.status(401).json({ error: 'Incorrect password' })
+  res.json({ token: makeToken() })
+})
+
+app.get('/api/admin/meta', requireAdmin, (req, res) => {
+  res.json({ categories: CATEGORIES, statuses: ORDER_STATUSES, store: db.kind })
+})
+
+const allOrders = async () =>
+  (await db.all('orders'))
+    .flatMap(({ id: userId, value }) => (value || []).map(o => ({ ...o, userId })))
+    .sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt))
+
+app.get('/api/admin/orders', requireAdmin, async (req, res) => {
+  res.json(await allOrders())
+})
+
+app.patch('/api/admin/orders/:userId/:orderId', requireAdmin, async (req, res) => {
+  const { status } = req.body
+  if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid status' })
+  const orders = await getList('orders', req.params.userId)
+  const order = orders.find(o => o.orderId === req.params.orderId)
+  if (!order) return res.status(404).json({ error: 'Order not found' })
+  order.status = status
+  order.history = [...(order.history || []), { status, at: new Date().toISOString() }]
+  await db.set('orders', req.params.userId, orders)
+  res.json({ ...order, userId: req.params.userId })
+})
+
+app.get('/api/admin/stats', requireAdmin, async (req, res) => {
+  const orders = await allOrders()
+  const live = orders.filter(o => o.status !== 'Cancelled')
+  const revenue = live.reduce((s, o) => s + (Number(o.grandTotal) || 0), 0)
+
+  // revenue per day, last 30 days — days are counted in India time (the store's timezone)
+  const dayKey = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) // YYYY-MM-DD
+  const days = []
+  for (let i = 29; i >= 0; i--) days.push({ date: dayKey(Date.now() - i * 86400000), revenue: 0, orders: 0 })
+  const byDate = Object.fromEntries(days.map(d => [d.date, d]))
+  for (const o of live) {
+    const key = dayKey(o.placedAt)
+    if (byDate[key]) { byDate[key].revenue += Number(o.grandTotal) || 0; byDate[key].orders += 1 }
+  }
+
+  // top products by units
+  const units = {}
+  for (const o of live) for (const it of o.items || []) {
+    const k = it.productId
+    units[k] ??= { productId: k, name: it.productName, units: 0, revenue: 0 }
+    units[k].units += it.qty
+    units[k].revenue += it.qty * it.price
+  }
+  const products = await allProducts()
+  const customers = new Set(orders.map(o => o.address?.phone || o.userId))
+
+  res.json({
+    revenue,
+    orders: orders.length,
+    avgOrder: live.length ? Math.round(revenue / live.length) : 0,
+    customers: customers.size,
+    products: products.length,
+    variants: products.reduce((s, p) => s + p.variants.length, 0),
+    outOfStock: products.reduce((s, p) => s + p.variants.filter(v => v.inStock === false).length, 0),
+    statusCounts: Object.fromEntries(ORDER_STATUSES.map(s => [s, orders.filter(o => o.status === s).length])),
+    daily: days,
+    topProducts: Object.values(units).sort((a, b) => b.units - a.units).slice(0, 5),
+    recentOrders: orders.slice(0, 6),
+  })
+})
+
+app.get('/api/admin/customers', requireAdmin, async (req, res) => {
+  const map = {}
+  for (const o of await allOrders()) {
+    const key = o.address?.phone || o.userId
+    map[key] ??= { key, name: o.address?.name || 'Guest', phone: o.address?.phone || '', email: o.address?.email || '', city: o.address?.city || '', orders: 0, spent: 0, lastOrder: o.placedAt }
+    map[key].orders += 1
+    if (o.status !== 'Cancelled') map[key].spent += Number(o.grandTotal) || 0
+    if (new Date(o.placedAt) > new Date(map[key].lastOrder)) map[key].lastOrder = o.placedAt
+  }
+  res.json(Object.values(map).sort((a, b) => b.spent - a.spent))
+})
+
+// ── Admin: products ──
+app.get('/api/admin/products', requireAdmin, async (req, res) => {
+  res.json(await allProducts())
+})
+
+const slugify = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+function cleanProduct(input, existing = {}) {
+  const variants = (input.variants || []).map(v => {
+    const out = {
+      scent: v.scent?.trim() || undefined,
+      size: String(v.size || '').trim(),
+      price: Math.max(0, Math.round(Number(v.price) || 0)),
+      mrp: v.mrp ? Math.max(0, Math.round(Number(v.mrp))) : undefined,
+      inStock: v.inStock !== false,
+      images: {
+        ...(v.images?.front ? { front: v.images.front } : {}),
+        ...(v.images?.angle ? { angle: v.images.angle } : {}),
+        ...(v.images?.back ? { back: v.images.back } : {}),
+      },
+    }
+    out.label = variantLabel(out)
+    return out
+  }).filter(v => v.size)
+  return {
+    ...existing,
+    id: existing.id || input.id,
+    category: CATEGORIES.includes(input.category) ? input.category : (existing.category || CATEGORIES[0]),
+    name: String(input.name || '').trim(),
+    subtitle: String(input.subtitle || '').trim(),
+    desc: String(input.desc || '').trim(),
+    specs: (input.specs || []).map(s => String(s).trim()).filter(Boolean).slice(0, 6),
+    tag: input.tag?.trim() || undefined,
+    badge: input.badge?.trim() || undefined,
+    hidden: !!input.hidden,
+    order: input.order ?? existing.order ?? 999,
+    variants,
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+const validateProduct = p => {
+  if (!p.name) return 'Product name is required'
+  if (!p.variants.length) return 'Add at least one size / variant'
+  const labels = p.variants.map(v => v.label)
+  if (new Set(labels).size !== labels.length) return 'Two variants have the same scent and size'
+  return null
+}
+
+app.post('/api/admin/products', requireAdmin, async (req, res) => {
+  let id = slugify(req.body.id || req.body.name)
+  if (!id) return res.status(400).json({ error: 'Product name is required' })
+  while (await getProduct(id)) id = `${id}-${crypto.randomBytes(2).toString('hex')}`
+  const all = await allProducts()
+  const product = cleanProduct({ ...req.body, order: all.length }, { id, createdAt: new Date().toISOString() })
+  const err = validateProduct(product)
+  if (err) return res.status(400).json({ error: err })
+  await db.set('products', id, product)
+  res.status(201).json(product)
+})
+
+app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
+  const existing = await getProduct(req.params.id)
+  if (!existing) return res.status(404).json({ error: 'Not found' })
+  const product = cleanProduct(req.body, existing)
+  const err = validateProduct(product)
+  if (err) return res.status(400).json({ error: err })
+  await db.set('products', existing.id, product)
+  res.json(product)
+})
+
+app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
+  if (!(await getProduct(req.params.id))) return res.status(404).json({ error: 'Not found' })
+  await db.del('products', req.params.id)
+  res.json({ ok: true })
+})
+
+// ── Admin: photo upload ──  body: { dataUrl: "data:image/webp;base64,..." }
+app.post('/api/admin/upload', requireAdmin, async (req, res) => {
+  const m = /^data:(image\/(?:webp|png|jpeg));base64,(.+)$/.exec(req.body?.dataUrl || '')
+  if (!m) return res.status(400).json({ error: 'Upload a PNG, JPG or WebP image' })
+  const bytes = Buffer.byteLength(m[2], 'base64')
+  if (bytes > 4 * 1024 * 1024) return res.status(413).json({ error: 'Image is too large (max 4 MB)' })
+  const id = crypto.randomBytes(10).toString('hex')
+  await db.set('images', id, { type: m[1], data: m[2], size: bytes, at: new Date().toISOString() })
+  res.status(201).json({ url: `${req.protocol}://${req.get('host')}/api/images/${id}` })
+})
+
+app.set('trust proxy', true) // Render terminates TLS — keep https in generated image URLs
 
 const PORT = process.env.PORT || 4000
 app.listen(PORT, () => console.log(`Finess API running on port ${PORT}`))
