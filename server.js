@@ -9,130 +9,317 @@ app.use(express.json())
 const store = {
   carts: {},     // userId -> [{productId, variantLabel, qty}]
   wishlists: {}, // userId -> [productId]
+  orders: {},    // userId -> [order]
 }
 
 // ── Product catalog ──
+// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
+// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
+// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
+// Mirrors frontend/src/productsData.js (minus image paths) — keep variant labels and prices in sync.
 const PRODUCTS = [
   {
-    id: 'floor-spark',
-    category: 'Floor & Home Cleaners',
-    name: 'Floor Spark',
-    subtitle: 'Floor Cleaning Liquid',
-    desc: 'Effortless floor care designed for everyday living. Antibacterial formula with long-lasting fragrance and streak-free finish.',
-    specs: ['Antibacterial', 'Streak-free', 'Long-lasting fragrance'],
-    tag: 'Bestseller',
-    variants: [
-      { label: 'Mandarin Zest', price: 222 },
-      { label: 'Sandal Cinnamon', price: 234 },
-      { label: 'Lavender', price: 199 },
+    "id": "floor-spark",
+    "category": "Floor & Home Cleaners",
+    "name": "Floor Spark",
+    "subtitle": "Floor Cleaning Liquid",
+    "desc": "Effortless floor care designed for everyday living. Antibacterial formula with long-lasting fragrance and streak-free finish.",
+    "specs": [
+      "Antibacterial",
+      "Streak-free",
+      "Long-lasting fragrance"
     ],
+    "tag": "Bestseller",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 1 L",
+        "scent": "Sandal Cinnamon",
+        "size": "1 L",
+        "price": 234
+      },
+      {
+        "label": "Sandal Cinnamon · 3 L",
+        "scent": "Sandal Cinnamon",
+        "size": "3 L",
+        "price": 585
+      },
+      {
+        "label": "Sandal Cinnamon · 5 L",
+        "scent": "Sandal Cinnamon",
+        "size": "5 L",
+        "price": 936
+      },
+      {
+        "label": "Mandarin · 1 L",
+        "scent": "Mandarin",
+        "size": "1 L",
+        "price": 222
+      },
+      {
+        "label": "Mandarin · 3 L",
+        "scent": "Mandarin",
+        "size": "3 L",
+        "price": 555
+      },
+      {
+        "label": "Mandarin · 5 L",
+        "scent": "Mandarin",
+        "size": "5 L",
+        "price": 888
+      },
+      {
+        "label": "Lavender · 1 L",
+        "scent": "Lavender",
+        "size": "1 L",
+        "price": 199
+      },
+      {
+        "label": "Lavender · 3 L",
+        "scent": "Lavender",
+        "size": "3 L",
+        "price": 499
+      },
+      {
+        "label": "Lavender · 5 L",
+        "scent": "Lavender",
+        "size": "5 L",
+        "price": 799
+      }
+    ]
   },
   {
-    id: 'glass-glimmer',
-    category: 'Floor & Home Cleaners',
-    name: 'Glass Glimmer',
-    subtitle: 'Glass Cleaning Liquid',
-    desc: 'Crystal clear results on all glass surfaces. Ammonia-free formula safe for mirrors, windows and tiles.',
-    specs: ['Ammonia-free', 'Streak-free', 'Multi-surface'],
-    variants: [
-      { label: 'Fresh Mint', price: 189 },
-      { label: 'Classic Clear', price: 175 },
+    "id": "glass-glimmer",
+    "category": "Floor & Home Cleaners",
+    "name": "Glass Glimmer",
+    "subtitle": "Glass Cleaning Liquid",
+    "desc": "Crystal clear results on all glass surfaces. Ammonia-free formula safe for mirrors, windows and tiles.",
+    "specs": [
+      "Ammonia-free",
+      "Streak-free",
+      "Multi-surface"
     ],
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 189
+      }
+    ]
   },
   {
-    id: 'fabric-fluff',
-    category: 'Laundry & Fabric Care',
-    name: 'Fabric Fluff',
-    subtitle: 'Fabric Conditioning Liquid',
-    desc: 'Leaves clothes irresistibly soft and fresh. Gentle on all fabric types, tough on static cling.',
-    specs: ['Fabric-safe', 'Anti-static', 'Long-lasting scent'],
-    tag: 'Popular',
-    variants: [
-      { label: 'Jasmine Bloom', price: 245 },
-      { label: 'Morning Dew', price: 260 },
-      { label: 'Rose Petal', price: 255 },
+    "id": "air-aura",
+    "category": "Floor & Home Cleaners",
+    "name": "Air Aura",
+    "subtitle": "Ambience Spray",
+    "desc": "A fine-mist room spray that lifts any space in seconds. Warm, long-lasting fragrance that settles softly on air and fabrics.",
+    "specs": [
+      "Fine mist",
+      "Long-lasting fragrance",
+      "Fabric-friendly"
     ],
+    "badge": "New",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 480 ml",
+        "scent": "Sandal Cinnamon",
+        "size": "480 ml",
+        "price": 199
+      },
+      {
+        "label": "Lavender · 480 ml",
+        "scent": "Lavender",
+        "size": "480 ml",
+        "price": 199
+      }
+    ]
   },
   {
-    id: 'laundry-lumina',
-    category: 'Laundry & Fabric Care',
-    name: 'Laundry Lumina',
-    subtitle: 'Fabric Detergent Liquid',
-    desc: 'Gentle on fabrics, effective on stains. Bioenzyme formula made for everyday washing.',
-    specs: ['Bioenzyme formula', 'Stain removing', 'Colour-safe'],
-    badge: 'Value Pack',
-    variants: [
-      { label: '1 Litre', price: 199 },
-      { label: '3 Litres', price: 499 },
-      { label: '5 Litres', price: 799 },
+    "id": "fabric-fluff",
+    "category": "Laundry & Fabric Care",
+    "name": "Fabric Fluff",
+    "subtitle": "Fabric Conditioning Liquid",
+    "desc": "Leaves clothes irresistibly soft and fresh. Gentle on all fabric types, tough on static cling.",
+    "specs": [
+      "Fabric-safe",
+      "Anti-static",
+      "Long-lasting scent"
     ],
+    "tag": "Popular",
+    "variants": [
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 245
+      },
+      {
+        "label": "3 L",
+        "size": "3 L",
+        "price": 615
+      },
+      {
+        "label": "5 L",
+        "size": "5 L",
+        "price": 980
+      }
+    ]
   },
   {
-    id: 'dish-revive',
-    category: 'Dish & Kitchen Care',
-    name: 'Dish Revive',
-    subtitle: 'Dish Cleaning Liquid',
-    desc: 'Cuts through grease, designed for daily dishes. Non-toxic enzymatic action safe for the whole family.',
-    specs: ['Enzymatic action', 'Non-toxic', 'Grease-busting'],
-    tag: 'Bestseller',
-    variants: [
-      { label: 'Lemon Fresh', price: 149 },
-      { label: 'Orange Burst', price: 149 },
-      { label: 'Original', price: 139 },
+    "id": "laundry-lumina",
+    "category": "Laundry & Fabric Care",
+    "name": "Laundry Lumina",
+    "subtitle": "Fabric Detergent Liquid",
+    "desc": "Gentle on fabrics, effective on stains. Bioenzyme formula made for everyday washing.",
+    "specs": [
+      "Bioenzyme formula",
+      "Stain removing",
+      "Colour-safe"
     ],
+    "badge": "Value Pack",
+    "variants": [
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 199
+      },
+      {
+        "label": "3 L",
+        "size": "3 L",
+        "price": 499
+      },
+      {
+        "label": "5 L",
+        "size": "5 L",
+        "price": 799
+      }
+    ]
   },
   {
-    id: 'toilet-bowl-zen',
-    category: 'Toilet & Bathroom Cleaners',
-    name: 'Toilet Bowl Zen',
-    subtitle: 'Toilet Bowl Cleaning Liquid',
-    desc: 'Powerful limescale and stain removal with a refreshing fragrance. Under-rim formula for complete coverage.',
-    specs: ['Limescale removal', 'Under-rim formula', 'Anti-bacterial'],
-    variants: [
-      { label: 'Pine Fresh', price: 119 },
-      { label: 'Ocean Breeze', price: 125 },
+    "id": "dish-revive",
+    "category": "Dish & Kitchen Care",
+    "name": "Dish Revive",
+    "subtitle": "Dish Cleaning Liquid",
+    "desc": "Cuts through grease, designed for daily dishes. Non-toxic enzymatic action safe for the whole family.",
+    "specs": [
+      "Enzymatic action",
+      "Non-toxic",
+      "Grease-busting"
     ],
+    "tag": "Bestseller",
+    "variants": [
+      {
+        "label": "200 ml",
+        "size": "200 ml",
+        "price": 69
+      },
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 149
+      },
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 249
+      }
+    ]
   },
   {
-    id: 'bathroom-bliss',
-    category: 'Toilet & Bathroom Cleaners',
-    name: 'Bathroom Bliss',
-    subtitle: 'Bathroom Floor Cleaning Liquid',
-    desc: 'Deep cleans bathroom floors, tiles and surfaces. Removes soap scum and hard water stains effortlessly.',
-    specs: ['Soap scum removal', 'Hard water stains', 'Tile-safe'],
-    badge: 'New',
-    variants: [
-      { label: 'Aqua Fresh', price: 169 },
-      { label: 'Citrus Zest', price: 175 },
+    "id": "toilet-bowl-zen",
+    "category": "Toilet & Bathroom Cleaners",
+    "name": "Toilet Bowl Zen",
+    "subtitle": "Toilet Bowl Cleaning Liquid",
+    "desc": "Powerful limescale and stain removal with a refreshing fragrance. Under-rim formula for complete coverage.",
+    "specs": [
+      "Limescale removal",
+      "Under-rim formula",
+      "Anti-bacterial"
     ],
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 119
+      },
+      {
+        "label": "1 L",
+        "size": "1 L",
+        "price": 199
+      }
+    ]
   },
   {
-    id: 'hand-glisten',
-    category: 'Hand Washes',
-    name: 'Hand Glisten',
-    subtitle: 'Liquid Hand Wash',
-    desc: 'Designed for frequent use with everyday comfort in mind. Moisturising lavender formula, dermatologist tested.',
-    specs: ['Moisturising', 'Dermatologist tested', 'Sulphate-free'],
-    tag: 'Popular',
-    variants: [
-      { label: 'Lavender', price: 179 },
-      { label: 'Rose', price: 185 },
-      { label: 'Aloe Vera', price: 179 },
+    "id": "bathroom-bliss",
+    "category": "Toilet & Bathroom Cleaners",
+    "name": "Bathroom Bliss",
+    "subtitle": "Bathroom Floor Cleaning Liquid",
+    "desc": "Deep cleans bathroom floors, tiles and surfaces. Removes soap scum and hard water stains effortlessly.",
+    "specs": [
+      "Soap scum removal",
+      "Hard water stains",
+      "Tile-safe"
     ],
+    "badge": "New",
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 169
+      }
+    ]
   },
   {
-    id: 'torque-tidy',
-    category: 'Auto Care',
-    name: 'Torque Tidy',
-    subtitle: 'Premium Auto Shampoo',
-    desc: 'Professional-grade car wash formula that lifts dirt without stripping wax. Safe for all paint finishes.',
-    specs: ['Wax-safe formula', 'High-foam lather', 'All paint types'],
-    badge: 'Pro',
-    variants: [
-      { label: '500ml', price: 349 },
-      { label: '1 Litre', price: 599 },
+    "id": "hand-glisten",
+    "category": "Hand Washes",
+    "name": "Hand Glisten",
+    "subtitle": "Liquid Hand Wash",
+    "desc": "Designed for frequent use with everyday comfort in mind. Moisturising formula, dermatologist tested.",
+    "specs": [
+      "Moisturising",
+      "Dermatologist tested",
+      "Sulphate-free"
     ],
+    "tag": "Popular",
+    "variants": [
+      {
+        "label": "Sandal Cinnamon · 500 ml",
+        "scent": "Sandal Cinnamon",
+        "size": "500 ml",
+        "price": 185
+      },
+      {
+        "label": "Mandarin · 500 ml",
+        "scent": "Mandarin",
+        "size": "500 ml",
+        "price": 179
+      },
+      {
+        "label": "Lavender · 500 ml",
+        "scent": "Lavender",
+        "size": "500 ml",
+        "price": 179
+      }
+    ]
   },
+  {
+    "id": "torque-tidy",
+    "category": "Auto Care",
+    "name": "Torque Tidy",
+    "subtitle": "Premium Auto Shampoo",
+    "desc": "Professional-grade car wash formula that lifts dirt without stripping wax. Safe for all paint finishes.",
+    "specs": [
+      "Wax-safe formula",
+      "High-foam lather",
+      "All paint types"
+    ],
+    "badge": "Pro",
+    "variants": [
+      {
+        "label": "500 ml",
+        "size": "500 ml",
+        "price": 349
+      }
+    ]
+  }
 ]
 
 // helper: get or create user store
@@ -234,6 +421,19 @@ app.get('/api/wishlist/:userId/full', (req, res) => {
     return { key: item.key, productId: p.id, productName: p.name, subtitle: p.subtitle, category: p.category, variantLabel: v.label, price: v.price }
   }).filter(Boolean)
   res.json(enriched)
+})
+
+// ══ ORDER ROUTES ════════════════════════
+app.post('/api/orders/:userId', (req, res) => {
+  const { orderId, items, subtotal, delivery, grandTotal, address, payment, placedAt } = req.body
+  if (!store.orders[req.params.userId]) store.orders[req.params.userId] = []
+  const order = { orderId, items, subtotal, delivery, grandTotal, address, payment, placedAt, status: 'Confirmed' }
+  store.orders[req.params.userId].unshift(order)
+  res.status(201).json(order)
+})
+
+app.get('/api/orders/:userId', (req, res) => {
+  res.json(store.orders[req.params.userId] || [])
 })
 
 const PORT = process.env.PORT || 4000
