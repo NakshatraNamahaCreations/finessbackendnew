@@ -187,13 +187,33 @@ app.get('/api/orders/:userId', async (req, res) => {
 // ══ ADMIN ROUTES ════════════════════════
 const ORDER_STATUSES = ['Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled']
 
-app.post('/api/admin/login', (req, res) => {
+// Password check: a password changed from the admin panel (stored hashed) wins over the ADMIN_PASSWORD env var.
+const hashPassword = (pw, salt = crypto.randomBytes(16).toString('hex')) => `${salt}:${crypto.scryptSync(pw, salt, 32).toString('hex')}`
+const sameString = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b))
+async function passwordMatches(given) {
+  const saved = await db.get('settings', 'admin')
+  if (saved?.passwordHash) {
+    const [salt, hash] = saved.passwordHash.split(':')
+    return sameString(crypto.scryptSync(given, salt, 32).toString('hex'), hash)
+  }
+  return !!ADMIN_PASSWORD && sameString(given, ADMIN_PASSWORD)
+}
+
+app.post('/api/admin/login', async (req, res) => {
   if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin is not configured. Set ADMIN_PASSWORD on the server.' })
   const given = String(req.body?.password || '')
-  const ok = given.length === ADMIN_PASSWORD.length &&
-    crypto.timingSafeEqual(Buffer.from(given), Buffer.from(ADMIN_PASSWORD))
-  if (!ok) return res.status(401).json({ error: 'Incorrect password' })
+  if (!(await passwordMatches(given))) return res.status(401).json({ error: 'Incorrect password' })
   res.json({ token: makeToken() })
+})
+
+app.post('/api/admin/password', requireAdmin, async (req, res) => {
+  const current = String(req.body?.current || '')
+  const next = String(req.body?.next || '')
+  if (!(await passwordMatches(current))) return res.status(400).json({ error: 'Your current password is not correct' })
+  if (next.length < 8) return res.status(400).json({ error: 'The new password must be at least 8 characters' })
+  if (next === current) return res.status(400).json({ error: 'The new password must be different from the current one' })
+  await db.set('settings', 'admin', { passwordHash: hashPassword(next), changedAt: new Date().toISOString() })
+  res.json({ ok: true, persistent: db.kind === 'mongodb' })
 })
 
 app.get('/api/admin/meta', requireAdmin, (req, res) => {
