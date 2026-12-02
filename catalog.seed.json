@@ -141,7 +141,10 @@
         "size": "500 ml",
         "price": 189,
         "inStock": true,
-        "images": {}
+        "images": {
+          "front": "/products/glass-glimmer/front.webp",
+          "back": "/products/glass-glimmer/back.webp"
+        }
       }
     ],
     "order": 1,
